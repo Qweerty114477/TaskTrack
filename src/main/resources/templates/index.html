@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskTrack - Task Manager</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+    <header>
+    <h1>TaskTrack</h1>
+    <p>Manage your tasks efficiently.</p>
+</header>
+
+<main>
+
+    <section class="dashboard">
+        <h2>My Dashboard</h2>
+        <p>Welcome back! Here's your task overview.</p>
+    </section>
+
+    <section class="statistics">
+
+    <div class="stat-card">
+        <h3>Total Tasks</h3>
+        <p th:text="${totalTasks}">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending Tasks</h3>
+        <p th:text="${pendingTasks}">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Completed Tasks</h3>
+        <p th:text="${completedTasks}">0</p>
+    </div>
+    <div class="stat-card">
+        <h3>In Progress Tasks</h3>
+        <p th:text="${inProgressTasks}">0</p>
+    </div>
+</section>
+    <section class="task-form-section">
+
+    <h2>Add New Task</h2>
+
+    <form th:action="@{/tasks}" th:object="${task}" method="post">
+        <div class="form-group">
+            <label>Task Title</label>
+            <input type="text" th:field="*{title}"
+               placeholder="Enter task title">
+        </div>
+        <p th:if="${#fields.hasErrors('title')}"
+            th:errors="*{title}" class="error-message">
+        </p>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description"
+                      placeholder="Enter task description"></textarea>
+           <p th:if="${#fields.hasErrors('description')}"
+            th:errors="*{description}" class="error-message"></p>
+        </div>
+
+        <div class="form-group">
+            <label>Priority</label>
+            <select name="priority">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </select>
+            <p th:if="${#fields.hasErrors('priority')}"
+                  th:errors="*{priority}" class="error-message"></p>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+               <option value="Pending">Pending</option>
+               <option value="In Progress">In Progress</option>
+               <option value="Completed">Completed</option>
+           </select>
+           <p th:if="${#fields.hasErrors('status')}"
+             th:errors="*{status}" class="error-message"></p>
+        </div>
+
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" name="dueDate">
+        </div>
+
+        <button type="submit">Add Task</button>
+
+    </form>
+
+</section>
+<section class="filter-section">
+
+    <h2>Search and Filter Tasks</h2>
+
+    <form th:action="@{/}" method="get">
+
+        <div class="form-group">
+            <label>Search by Title</label>
+            <input type="text"
+                   name="keyword"
+                   th:value="${keyword}"
+                   placeholder="Enter task title">
+        </div>
+
+        <div class="form-group">
+            <label>Filter by Priority</label>
+            <select name="priority">
+                <option value="">All Priorities</option>
+                <option value="Low" th:selected="${priority == 'Low'}">Low</option>
+                <option value="Medium" th:selected="${priority == 'Medium'}">Medium</option>
+                <option value="High" th:selected="${priority == 'High'}">High</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Filter by Status</label>
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="Pending" th:selected="${status == 'Pending'}">Pending</option>
+                <option value="In Progress" th:selected="${status == 'In Progress'}">In Progress</option>
+                <option value="Completed" th:selected="${status == 'Completed'}">Completed</option>
+            </select>
+        </div>
+
+        <button type="submit">Apply Filters</button>
+
+        <a href="/">Clear Filters</a>
+
+    </form>
+
+</section>
+<section class="task-list-section">
+
+    <h2>My Tasks</h2>
+
+    <div class="task-card" th:each="task : ${tasks}">
+
+        <div class="task-details">
+            <h3 th:text="${task.title}">Task Title</h3>
+
+            <p th:text="${task.description}">Description</p>
+
+            <p>
+    Priority:
+    <span class="badge"
+          th:classappend="${task.priority == 'High'} ? ' priority-high' : (${task.priority == 'Medium'} ? ' priority-medium' : ' priority-low')"
+          th:text="${task.priority}">
+    </span>
+        </p>
+
+         <p>
+    Status:
+    <span class="badge"
+          th:classappend="${task.status == 'Pending'} ? ' status-pending' : (${task.status == 'In Progress'} ? ' status-progress' : ' status-completed')"
+          th:text="${task.status}">
+    </span>
+       </p>
+
+            <p>
+                Due Date:
+                <span th:text="${task.dueDate}"></span>
+            </p>
+        </div>
+        <a th:href="@{/tasks/edit/{id}(id=${task.id})}">
+             Edit
+        </a> 
+        <a th:href="@{/tasks/delete/{id}(id=${task.id})}">
+            Delete
+        </a>
+
+
+    </div>
+
+    <p th:if="${#lists.isEmpty(tasks)}">
+        No tasks available. Add your first task!
+    </p>
+
+</section>
+</main>
+</body>
+</html>
